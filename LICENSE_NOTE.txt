@@ -1,0 +1,1 @@
+Project source code is provided for educational and research use. The original datasets (DAIGT-v2, OUTFOX and HC3) are third-party materials with their own licenses and terms. This repository does not grant redistribution rights for those datasets. Verify each provider's current terms before redistributing any source or combined data.
