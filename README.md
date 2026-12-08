@@ -2,45 +2,36 @@
 
 **Machine Learning for AI-Generated Text Detection**
 
-This repository contains the experiment code and Streamlit demonstration for a university term paper on binary classification of English texts into:
+This repository contains the Colab notebook, Python training script, Streamlit demonstration and recorded experiment results for a university term paper on binary classification of English texts into:
 
 - `0`: Human-written
 - `1`: AI-generated
 
 ## Experiment overview
 
-The baseline experiment compares three scikit-learn classifiers using TF-IDF features:
-
-1. Multinomial Naive Bayes
-2. Logistic Regression
-3. Linear Support Vector Machine (LinearSVC)
-
-The TF-IDF vectorizer is fitted on the training split only. Validation and test data are transformed using that fitted vectorizer. HC3 is held out for external evaluation and is not used for fitting or model selection.
+The experiment compares three scikit-learn classifiers using TF-IDF features: Multinomial Naive Bayes, Logistic Regression and Linear SVM. The vectorizer is fitted on the training split only. Validation and test data are transformed using that fitted vectorizer. HC3 is held out for external evaluation and is not used for model fitting or model selection.
 
 ## Dataset composition
 
-The working dataset is a **researcher-assembled and preprocessed combination** of source datasets; it is not the official AIGen dataset described by the AIDER paper.
+The prepared data are a **researcher-assembled and preprocessed combination** of DAIGT-v2 and the ChatGPT subset of OUTFOX. HC3 is used for external evaluation only. This is **not** the official AIGen dataset described by the AIDER paper.
 
 | Split | Samples | Human-written | AI-generated | Use |
 |---|---:|---:|---:|---|
 | Train | 63,794 | 31,897 | 31,897 | Model fitting |
-| Validation | 991 | 491 | 500 | Evaluation |
+| Validation | 991 | 491 | 500 | Validation |
 | Test | 1,000 | 500 | 500 | Held-out evaluation |
 | HC3 external test | 79,330 | 53,086 | 26,244 | External evaluation |
 
-Train combines DAIGT-v2 and the ChatGPT subset of OUTFOX. Validation and test are from OUTFOX. HC3 contains question-answer style data and is kept separate for external evaluation. Since validation and test come from OUTFOX, their scores should not be interpreted as proof of generalization to arbitrary unseen sources.
+Validation and test are from OUTFOX. Their scores should not be interpreted as proof of generalization to arbitrary unseen sources. HC3 contains question-answer style data, which differs from the essay-style data used in training.
+
+**Raw CSV data are not redistributed in this public repository** because the source datasets have separate terms and redistribution conditions. See [`data/README.md`](data/README.md) for the expected folder structure and original dataset sources. Obtain and use the source data only in accordance with their current terms.
 
 ## TF-IDF configuration
 
 ```python
 TfidfVectorizer(
-    lowercase=True,
-    strip_accents="unicode",
-    ngram_range=(1, 2),
-    min_df=2,
-    max_df=0.95,
-    max_features=150000,
-    sublinear_tf=True,
+    lowercase=True, strip_accents="unicode", ngram_range=(1, 2),
+    min_df=2, max_df=0.95, max_features=150000, sublinear_tf=True,
 )
 ```
 
@@ -48,21 +39,13 @@ TfidfVectorizer(
 
 ```python
 MultinomialNB(alpha=0.5)
-
-LogisticRegression(
-    C=4.0,
-    max_iter=1000,
-    solver="liblinear",
-)
-
-LinearSVC(
-    C=1.0,
-    max_iter=5000,
-    random_state=42,
-)
+LogisticRegression(C=4.0, max_iter=1000, solver="liblinear")
+LinearSVC(C=1.0, max_iter=5000, random_state=42)
 ```
 
-## Reported results
+## Recorded results
+
+Precision, Recall and F1-score below refer to the positive class (AI-generated, label 1).
 
 ### Validation and test
 
@@ -77,82 +60,65 @@ LinearSVC(
 
 ### HC3 external test
 
-Precision, recall and F1 are reported for the positive class (AI-generated, label 1).
-
 | Model | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
 | Multinomial Naive Bayes | 0.7112 | 0.5497 | 0.7023 | 0.6167 |
 | Logistic Regression | 0.4923 | 0.3863 | 0.9079 | 0.5420 |
 | Linear SVM | 0.5046 | 0.3930 | 0.9139 | 0.5496 |
 
-HC3 confusion matrices, with rows = actual [Human, AI] and columns = predicted [Human, AI]:
+HC3 confusion matrices (rows = actual [Human, AI], columns = predicted [Human, AI]):
 
 - Multinomial Naive Bayes: `[[37990, 15096], [7812, 18432]]`
 - Logistic Regression: `[[15231, 37855], [2418, 23826]]`
 - Linear SVM: `[[16041, 37045], [2259, 23985]]`
 
-The sharp performance drop on HC3 indicates a substantial source/domain shift. Logistic Regression and Linear SVM have high AI recall but many Human samples are incorrectly flagged as AI. The model should therefore be treated as a screening aid, not as proof of authorship.
+The substantial performance drop on HC3 indicates source/domain shift. Logistic Regression and Linear SVM have high AI recall but many Human samples are incorrectly flagged as AI. The detector should be treated as a screening aid, not as proof of authorship.
 
-## Repository layout
+## Repository structure
 
 ```text
 .
 ├── README.md
 ├── requirements.txt
-├── app/
-│   └── app.py
-├── src/
-│   └── train.py
-├── notebooks/
-│   └── README.md
-├── data/
-│   └── README.md
+├── LICENSE_NOTE.txt
+├── src/train.py
+├── app/app.py
+├── notebooks/AI_Text_Detection_Experiment.ipynb
+├── data/README.md
+├── data/dataset_summary.json
 └── results/
-    └── README.md
+    ├── README.md
+    ├── recorded_test_validation_metrics.csv
+    ├── recorded_hc3_metrics.csv
+    └── recorded_hc3_confusion_matrices.json
 ```
 
-## Setup
+## Installation and execution
 
-Python 3.10+ is recommended.
+Python 3.10 or newer is recommended.
 
 ```bash
 python -m venv .venv
-```
-
-Activate the environment, then install dependencies:
-
-```bash
+# Activate the environment, then:
 pip install -r requirements.txt
 ```
 
-Place the authorized dataset CSV files in `data/` using these names:
-
-- `train.csv`
-- `validation.csv`
-- `test.csv`
-- `hc3_external_test.csv`
-
-Each file must contain `text` and `label` columns.
-
-Run the experiment:
+Obtain the authorized prepared CSV files and place them in `data/AI_Text_Detection/data/` as documented in [`data/README.md`](data/README.md). Each CSV must contain `text` and `label` columns. Then run:
 
 ```bash
 python src/train.py
-```
-
-Run the Streamlit demo after the trained artifacts have been generated:
-
-```bash
 streamlit run app/app.py
 ```
 
-## Important data and reproducibility notes
+Alternatively, open the Colab notebook in `notebooks/` and follow its upload instructions.
 
-- Dataset source licenses and redistribution terms must be checked before sharing raw CSV files publicly. This repository does not redistribute source datasets by default.
-- The results above are the outputs recorded from the Colab experiment described in the report. Re-running may produce differences if source files, preprocessing, dependency versions or runtime settings differ.
-- LinearSVC does not expose `predict_proba` by default; this demo returns a class label only.
+## Reproducibility and limitations
+
+- Recorded results are from the Colab experiment described in the report. Reruns can differ if source files, preprocessing, dependency versions or runtime differ.
+- The training script processes HC3 in batches to reduce memory pressure. HC3 remains external evaluation only.
+- LinearSVC does not provide `predict_proba` by default; the demo displays a class label only.
 - No paraphrase robustness experiment was performed.
-- The model was trained on English text. Its results do not establish performance on Vietnamese.
+- The experiments use English text and do not establish performance on Vietnamese.
 
 ## References
 
@@ -164,6 +130,7 @@ streamlit run app/app.py
 6. Hello-SimpleAI. *Human ChatGPT Comparison Corpus (HC3)*. https://huggingface.co/datasets/Hello-SimpleAI/HC3
 7. scikit-learn documentation. https://scikit-learn.org/stable/
 8. Streamlit documentation. https://docs.streamlit.io/
+9. ngrok documentation. https://ngrok.com/docs
 
 ## Author
 
