@@ -6,5 +6,6 @@ __pycache__/
 models/*.pkl
 data/AI_Text_Detection/
 data/*.zip
+!data/AI_Text_Detection_final_datasets.zip
 data/**/*.csv
 .DS_Store
