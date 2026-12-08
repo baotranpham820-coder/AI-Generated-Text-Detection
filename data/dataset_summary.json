@@ -1,0 +1,36 @@
+{
+  "scope": "Researcher-assembled dataset from DAIGT-v2 and OUTFOX ChatGPT subset; HC3 external evaluation only.",
+  "warning": "Not the official AIGen dataset released by AIDER authors. Raw CSV data are not redistributed in this public repository pending license verification.",
+  "labels": {
+    "0": "Human-written",
+    "1": "AI-generated"
+  },
+  "preprocessing": [
+    "normalize whitespace",
+    "remove empty/invalid rows",
+    "case-insensitive exact-text deduplication",
+    "remove duplicate texts with conflicting labels",
+    "exclude train texts occurring in OUTFOX validation/test",
+    "test takes priority over validation for overlap",
+    "balance train by random downsampling (seed 42)"
+  ],
+  "splits": {
+    "train": {
+      "rows": 63794,
+      "human": 31897,
+      "ai": 31897,
+      "sources": {
+        "DAIGT-v2": 40544,
+        "OUTFOX-train": 23250
+      }
+    },
+    "validation": {"rows": 991, "human": 491, "ai": 500, "source": "OUTFOX validation"},
+    "test": {"rows": 1000, "human": 500, "ai": 500, "source": "OUTFOX test"},
+    "hc3_external_test": {"rows": 79330, "human": 53086, "ai": 26244, "role": "external evaluation only"}
+  },
+  "exact_overlap": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  }
+}
