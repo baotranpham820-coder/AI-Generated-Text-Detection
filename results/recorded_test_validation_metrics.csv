@@ -1,0 +1,7 @@
+Model,Dataset,Accuracy,Precision,Recall,F1-score
+Multinomial Naive Bayes,Validation,0.9869,0.9765,0.9980,0.9871
+Multinomial Naive Bayes,Test,0.9950,0.9901,1.0000,0.9950
+Logistic Regression,Validation,0.9980,0.9960,1.0000,0.9980
+Logistic Regression,Test,1.0000,1.0000,1.0000,1.0000
+Linear SVM,Validation,0.9990,0.9980,1.0000,0.9990
+Linear SVM,Test,1.0000,1.0000,1.0000,1.0000
